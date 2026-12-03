@@ -33,6 +33,39 @@ if [[ ! -d "$MARKETPLACE_DIR" ]]; then
   exit 1
 fi
 
+FLUTTER_FIREBASE_ARGS=()
+PWA_STRATEGY=offline-first
+if [[ -n "${FIREBASE_WEB_CONFIG:-}" ]]; then
+  FIREBASE_WEB_CONFIG="$(realpath "$FIREBASE_WEB_CONFIG")"
+  CONFIG_VALUES="$(python3 - "$FIREBASE_WEB_CONFIG" <<'CONFIG'
+import json
+import re
+import sys
+
+with open(sys.argv[1], encoding="utf-8") as source:
+    config = json.load(source)
+for key in ("projectId", "apiKey", "appId", "messagingSenderId", "authDomain", "storageBucket"):
+    value = config.get(key)
+    if not isinstance(value, str) or not re.fullmatch(r"[a-zA-Z0-9_.:-]+", value):
+        sys.exit(f"Missing or invalid Firebase web configuration field: {key}")
+    print(value)
+CONFIG
+)"
+  mapfile -t FIREBASE_VALUES <<< "$CONFIG_VALUES"
+  export VITE_FIREBASE_PROJECT_ID="${FIREBASE_VALUES[0]}"
+  export VITE_FIREBASE_API_KEY="${FIREBASE_VALUES[1]}"
+  export VITE_FIREBASE_APP_ID="${FIREBASE_VALUES[2]}"
+  export VITE_FIREBASE_MESSAGING_SENDER_ID="${FIREBASE_VALUES[3]}"
+  export VITE_FIREBASE_AUTH_DOMAIN="${FIREBASE_VALUES[4]}"
+  export VITE_FIREBASE_STORAGE_BUCKET="${FIREBASE_VALUES[5]}"
+  for field in PROJECT_ID API_KEY APP_ID MESSAGING_SENDER_ID AUTH_DOMAIN STORAGE_BUCKET; do
+    variable="VITE_FIREBASE_$field"
+    FLUTTER_FIREBASE_ARGS+=("--dart-define=BINISOFT_FIREBASE_$field=${!variable}")
+  done
+  export VITE_DASHBOARD_APP_URL="${ADMIN_HREF}#"
+  PWA_STRATEGY=none
+fi
+
 echo "==> Cleaning $OUT"
 rm -rf "$OUT"
 mkdir -p "$OUT/admin" "$OUT/shop"
@@ -47,16 +80,31 @@ cd "$ROOT"
 flutter pub get
 flutter build web \
   --release \
-  --pwa-strategy=offline-first \
+  --pwa-strategy="$PWA_STRATEGY" \
   --no-web-resources-cdn \
   --base-href "${ADMIN_HREF}" \
-  --output "$FLUTTER_OUT"
+  --output "$FLUTTER_OUT" "${FLUTTER_FIREBASE_ARGS[@]}"
 dart run tool/patch_web_bootstrap.dart "$FLUTTER_OUT/flutter_bootstrap.js"
 # Optional sharp favicon when tool exists
 if [[ -f "$ROOT/tool/generate_app_icon_square.dart" ]]; then
   dart run tool/generate_app_icon_square.dart 2>/dev/null || true
 fi
 cp -R "$FLUTTER_OUT/." "$OUT/admin/"
+if [[ -n "${FIREBASE_WEB_CONFIG:-}" ]]; then
+  python3 - "$FIREBASE_WEB_CONFIG" "$OUT/admin/firebase_early.js" <<'CONFIG'
+import json
+import sys
+from pathlib import Path
+
+configuration = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+script = Path(sys.argv[2])
+script.write_text(
+    "window.__BINISOFT_FIREBASE_CONFIG = " + json.dumps(configuration) + ";\n"
+    + script.read_text(encoding="utf-8"),
+    encoding="utf-8",
+)
+CONFIG
+fi
 
 echo "==> Building marketplace (BASE_PATH=${SHOP_BASE})"
 cd "$MARKETPLACE_DIR"
@@ -68,9 +116,9 @@ fi
 # Browser uses cloudfunctions on github.io; same-origin on Firebase when unset.
 # Always bake cloud API as fallback via runtime detect in config.js.
 BASE_PATH="${SHOP_BASE}" npm run build
-BASE_PATH="${SHOP_BASE}" \
-  VITE_API_BASE_URL=https://us-central1-jon-sport.cloudfunctions.net/publicApi \
-  node tool/generate-store-paths.mjs
+if [[ -n "$SITE_PREFIX" ]]; then
+  BASE_PATH="${SHOP_BASE}" node tool/generate-store-paths.mjs
+fi
 cp dist/index.html dist/404.html 2>/dev/null || true
 cp -R dist/. "$OUT/shop/"
 
@@ -141,6 +189,9 @@ du -sh "$OUT" "$OUT/admin" "$OUT/shop" 2>/dev/null || true
 if [[ -n "$SITE_PREFIX" ]]; then
   echo "    Admin:  https://kresha325.github.io${ADMIN_HREF}#/login"
   echo "    Shop:   https://kresha325.github.io${SHOP_BASE}"
+elif [[ -n "${FIREBASE_WEB_CONFIG:-}" ]]; then
+  echo "    Admin:  https://${VITE_FIREBASE_PROJECT_ID}.web.app/admin/#/login"
+  echo "    Shop:   https://${VITE_FIREBASE_PROJECT_ID}.web.app/shop/"
 else
   echo "    Admin:  https://jon-sport.web.app/admin/#/login"
   echo "    Shop:   https://jon-sport.web.app/shop/"

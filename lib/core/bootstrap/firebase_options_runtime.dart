@@ -11,6 +11,17 @@ import 'firebase_web_config.dart';
 const _webApiKeyOverride = String.fromEnvironment('FIREBASE_WEB_API_KEY');
 
 FirebaseOptions get runtimeFirebaseOptions {
+  const projectId = String.fromEnvironment('BINISOFT_FIREBASE_PROJECT_ID');
+  if (kIsWeb && projectId.isNotEmpty) {
+    return const FirebaseOptions(
+      projectId: projectId,
+      apiKey: String.fromEnvironment('BINISOFT_FIREBASE_API_KEY'),
+      appId: String.fromEnvironment('BINISOFT_FIREBASE_APP_ID'),
+      messagingSenderId: String.fromEnvironment('BINISOFT_FIREBASE_MESSAGING_SENDER_ID'),
+      authDomain: String.fromEnvironment('BINISOFT_FIREBASE_AUTH_DOMAIN'),
+      storageBucket: String.fromEnvironment('BINISOFT_FIREBASE_STORAGE_BUCKET'),
+    );
+  }
   final base = firebaseOptionsWithoutRtdb(DefaultFirebaseOptions.currentPlatform);
   if (!kIsWeb || _webApiKeyOverride.isEmpty) {
     return base;

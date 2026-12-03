@@ -10,6 +10,14 @@ const ALLOWED_ORIGIN_PATTERNS = [
 
 function isAllowedOrigin(origin) {
   if (!origin || typeof origin !== 'string') return false;
+  const projectId = process.env.GCLOUD_PROJECT || process.env.GOOGLE_CLOUD_PROJECT;
+  if (
+    projectId &&
+    (origin === `https://${projectId}.web.app` ||
+      origin === `https://${projectId}.firebaseapp.com`)
+  ) {
+    return true;
+  }
   return ALLOWED_ORIGIN_PATTERNS.some((re) => re.test(origin));
 }
 
