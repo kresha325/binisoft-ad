@@ -17,6 +17,7 @@ class AppTextField extends StatelessWidget {
     this.validator,
     this.maxLines = 1,
     this.helperText,
+    this.suffixIcon,
   });
 
   final String label;
@@ -28,6 +29,7 @@ class AppTextField extends StatelessWidget {
   final String? Function(String?)? validator;
   final int maxLines;
   final String? helperText;
+  final Widget? suffixIcon;
 
   @override
   Widget build(BuildContext context) {
@@ -49,7 +51,7 @@ class AppTextField extends StatelessWidget {
             context,
             hintText: hint,
             helperText: helperText,
-          ),
+          ).copyWith(suffixIcon: suffixIcon),
         ),
       ],
     );

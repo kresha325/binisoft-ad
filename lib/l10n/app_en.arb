@@ -919,6 +919,8 @@
   "authEmailHint": "name@example.com",
   "authEmailInvalid": "Enter a valid email",
   "authPasswordLabel": "Password",
+  "authShowPassword": "Show password",
+  "authHidePassword": "Hide password",
   "authPasswordMinLength": "At least 6 characters",
   "authLoginButton": "Log in",
   "authNoAccountPrompt": "Don't have an account? ",
