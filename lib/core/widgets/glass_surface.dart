@@ -1,7 +1,9 @@
 import 'dart:ui';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import '../layout/app_breakpoints.dart';
 import '../theme/app_color_scheme.dart';
 import '../theme/app_design.dart';
 import '../theme/app_theme.dart';
@@ -23,7 +25,8 @@ class GlassSurface extends StatelessWidget {
   final Clip clipBehavior;
   final bool showShadow;
 
-  static bool useGlass(BuildContext context) => !context.isDarkMode;
+  static bool useGlass(BuildContext context) =>
+      !context.isDarkMode && !(kIsWeb && AppBreakpoints.isTabletOrSmaller(context));
 
   static BorderRadius radiusLg(BuildContext context) =>
       BorderRadius.circular(AppDesign.radiusLg);
