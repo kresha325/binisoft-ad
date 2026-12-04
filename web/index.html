@@ -157,15 +157,8 @@
       if (bar && typeof pct === 'number') bar.style.width = Math.min(100, pct) + '%';
     }
     (function () {
-      var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
-        (navigator.userAgent.includes('Macintosh') && navigator.maxTouchPoints > 1);
-      if (isIOS) {
-        binisoftBootHint('iPhone: first visit ~13 MB on Wi‑Fi — can take 5 min. Do not close Safari.', 5);
-      }
-    })();
-    (function () {
       if (typeof PerformanceObserver === 'undefined') return;
-      var approxTotal = 13 * 1024 * 1024;
+      var approxTotal = 4.5 * 1024 * 1024;
       var loadedBytes = 0;
       var seen = {};
       try {
@@ -185,14 +178,6 @@
       } catch (e) {}
     })();
     (function () {
-      if (location.pathname.indexOf('binisoft-ad') === -1) {
-        var wrong = document.getElementById('binisoft-boot-hint');
-        if (wrong) {
-          wrong.textContent = 'Wrong link — open: https://kresha325.github.io/binisoft-ad/app/';
-        }
-      }
-    })();
-    (function () {
       try {
         var c = document.createElement('canvas');
         if (!(c.getContext('webgl2') || c.getContext('webgl'))) {
@@ -206,21 +191,13 @@
   <script src="firebase_early.js?v=18"></script>
   <script src="flutter_bootstrap.js?v=18" defer></script>
   <script>
-    var bootShownAt = Date.now();
-    var MIN_BOOT_MS = 1500;
     var flutterPainted = false;
     function hideBinisoftBoot() {
       var el = document.getElementById('binisoft-boot');
       if (!el) return;
-      el.style.transition = 'opacity 0.35s';
-      el.style.opacity = '0';
-      setTimeout(function () { if (el.parentNode) el.remove(); }, 400);
+      el.remove();
     }
-    // Hide after Flutter paints; keep overlay at least MIN_BOOT_MS (avoids white flash on mobile).
-    window.addEventListener('binisoft-ready', function () {
-      var wait = Math.max(0, MIN_BOOT_MS - (Date.now() - bootShownAt));
-      setTimeout(hideBinisoftBoot, wait);
-    });
+    window.addEventListener('binisoft-ready', hideBinisoftBoot, { once: true });
     window.addEventListener('error', function (e) {
       var hint = document.getElementById('binisoft-boot-hint');
       if (hint && e.message) hint.textContent = 'Error: ' + e.message;
@@ -233,7 +210,7 @@
     setTimeout(function () {
       var hint = document.getElementById('binisoft-boot-hint');
       if (hint && !flutterPainted) {
-        hint.textContent = 'Downloading app (~13 MB)… keep Safari open on Wi‑Fi.';
+        hint.textContent = 'Still loading Binisoft Admin…';
       }
     }, 20000);
     setTimeout(function () {
@@ -257,9 +234,9 @@
           window.dispatchEvent(new Event('binisoft-ready'));
           return;
         }
-        setTimeout(check, 400);
+        setTimeout(check, 100);
       };
-      setTimeout(check, 800);
+      check();
     })();
   </script>
 </body>
