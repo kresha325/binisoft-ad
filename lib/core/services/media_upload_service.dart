@@ -18,7 +18,7 @@ class MediaUploadService {
             StorageUrlResolver(storage: storage ?? FirebaseStorage.instance);
 
   static const _functionsBaseUrl =
-      'https://us-central1-jon-sport.cloudfunctions.net';
+      AppConstants.functionsOrigin;
 
   final FirebaseStorage _storage;
   final StorageUrlResolver _urlResolver;

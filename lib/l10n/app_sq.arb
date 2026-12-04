@@ -787,6 +787,8 @@
   "authEmailHint": "emri@shembull.com",
   "authEmailInvalid": "Shkruaj një email të vlefshëm",
   "authPasswordLabel": "Fjalëkalimi",
+  "authShowPassword": "Shfaq fjalëkalimin",
+  "authHidePassword": "Fshihe fjalëkalimin",
   "authPasswordMinLength": "Minimumi 6 karaktere",
   "authLoginButton": "Hyr",
   "authNoAccountPrompt": "Nuk ke llogari? ",

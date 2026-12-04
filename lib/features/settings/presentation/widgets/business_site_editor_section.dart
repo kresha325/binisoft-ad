@@ -553,15 +553,15 @@ class _SectionTile extends StatelessWidget {
           fields.enabled ? l10n.siteSectionEnabled : l10n.siteSectionDisabled,
           style: GoogleFonts.plusJakartaSans(fontSize: 12, color: context.appColors.textMuted),
         ),
+        trailing: Switch(
+          value: fields.enabled,
+          onChanged: (value) {
+            fields.enabled = value;
+            onChanged();
+          },
+        ),
+        controlAffinity: ListTileControlAffinity.leading,
         children: [
-          SwitchListTile(
-            title: Text(l10n.siteSectionShowOnSite),
-            value: fields.enabled,
-            onChanged: (v) {
-              fields.enabled = v;
-              onChanged();
-            },
-          ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: AppTextField(

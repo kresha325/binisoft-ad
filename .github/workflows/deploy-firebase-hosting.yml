@@ -1,0 +1,60 @@
+name: Deploy Firebase Hosting
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: firebase-hosting-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  hosting:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read Marketplace revision
+        id: marketplace
+        run: echo "ref=$(cat tool/marketplace.ref)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v4
+        with:
+          repository: kresha325/Binisoft-marketplace
+          ref: ${{ steps.marketplace.outputs.ref }}
+          path: marketplace
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: marketplace/package-lock.json
+
+      - name: Build landing, admin and Marketplace
+        env:
+          MARKETPLACE_DIR: ${{ github.workspace }}/marketplace
+          FIREBASE_WEB_CONFIG: env/binisoft-ad.web.json
+        run: ./tool/assemble_unified_hosting.sh
+
+      - name: Use the unified Hosting configuration
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: cp firebase.unified.json firebase.json
+
+      - name: Publish to binisoft-ad.web.app
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_BINISOFT_AD }}
+          projectId: binisoft-ad
+          channelId: live

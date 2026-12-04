@@ -11,7 +11,7 @@
     typeof window.__BINISOFT_FIREBASE_API_KEY === 'string'
       ? window.__BINISOFT_FIREBASE_API_KEY.trim()
       : '';
-  var firebaseConfig = {
+  var firebaseConfig = window.__BINISOFT_FIREBASE_CONFIG || {
     apiKey:
       isLocalDev && devApiKey.length > 0
         ? devApiKey

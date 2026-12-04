@@ -1,3 +1,4 @@
+import '../constants/app_constants.dart';
 import 'dart:convert';
 
 import 'package:firebase_auth/firebase_auth.dart';
@@ -10,7 +11,7 @@ class TranslationService {
   TranslationService({http.Client? client}) : _client = client ?? http.Client();
 
   static const _functionsBaseUrl =
-      'https://us-central1-jon-sport.cloudfunctions.net';
+      AppConstants.functionsOrigin;
 
   final http.Client _client;
 

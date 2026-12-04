@@ -790,6 +790,8 @@
   "authEmailHint": "name@beispiel.de",
   "authEmailInvalid": "Gültige E-Mail eingeben",
   "authPasswordLabel": "Passwort",
+  "authShowPassword": "Passwort anzeigen",
+  "authHidePassword": "Passwort ausblenden",
   "authPasswordMinLength": "Mindestens 6 Zeichen",
   "authLoginButton": "Anmelden",
   "authNoAccountPrompt": "Noch kein Konto? ",

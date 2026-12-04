@@ -1,20 +1,25 @@
 class AppConstants {
-  static const String projectId = 'jon-sport';
+  static const String projectId = String.fromEnvironment(
+    'BINISOFT_FIREBASE_PROJECT_ID',
+    defaultValue: 'jon-sport',
+  );
+  static const String functionsOrigin =
+      'https://us-central1-$projectId.cloudfunctions.net';
   static const int defaultPageSize = 20;
 
   /// Unified Firebase Hosting (same origin for /admin + /shop).
-  static const String platformOrigin = 'https://jon-sport.web.app';
+  static const String platformOrigin = 'https://$projectId.web.app';
 
   /// Cloud Function `publicApi` — public catalog JSON (direct URL).
   static const String publicApiBaseUrl =
-      'https://us-central1-jon-sport.cloudfunctions.net/publicApi';
+      '$functionsOrigin/publicApi';
 
   /// Same-origin public API via Hosting rewrite (`/api/public/**` → publicApi).
   static const String publicApiSameOriginBaseUrl = '$platformOrigin';
 
   /// Shop app catalog (`shopApi` / `/api/shop/*`) — same handler as [publicApiBaseUrl].
   static const String shopApiBaseUrl =
-      'https://us-central1-jon-sport.cloudfunctions.net/shopApi';
+      '$functionsOrigin/shopApi';
 
   /// Global marketplace home (`/shop` on platform domain).
   static const String marketplaceHomeUrl = '$platformOrigin/shop/';
@@ -25,7 +30,9 @@ class AppConstants {
   static String publicShopUrl(String slug) => '$publicShopBaseUrl/$slug';
 
   /// Legacy dedicated shop Hosting site (fallback).
-  static const String firebaseShopBaseUrl = 'https://jon-sport-shop.web.app';
+  static const String firebaseShopBaseUrl = projectId == 'jon-sport'
+      ? 'https://jon-sport-shop.web.app'
+      : publicShopBaseUrl;
 
   /// Marketing site (static HTML at platform root).
   static const String marketingWebUrl = platformOrigin;
@@ -64,7 +71,7 @@ class FirestoreCollections {
 class CloudFunctionUrls {
   CloudFunctionUrls._();
 
-  static const String _base = 'https://us-central1-jon-sport.cloudfunctions.net';
+  static const String _base = AppConstants.functionsOrigin;
 
   static String inviteStaff = '$_base/inviteStaffHttp';
   static String removeStaff = '$_base/removeStaffHttp';

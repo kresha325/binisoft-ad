@@ -2,8 +2,10 @@ const { HttpsError } = require('firebase-functions/v2/https');
 const { getFirestore, FieldValue } = require('firebase-admin/firestore');
 
 const TEMPLATE_ID = 'market-v1';
+const projectId = process.env.GCLOUD_PROJECT || process.env.GOOGLE_CLOUD_PROJECT || 'jon-sport';
+const hostingDomain = `${projectId}.web.app`;
 const DEFAULT_SHOP_BASE =
-  process.env.PUBLIC_SHOP_BASE || 'https://jon-sport.web.app/shop';
+  process.env.PUBLIC_SHOP_BASE || `https://${hostingDomain}/shop`;
 
 function defaultSiteUrl(slug) {
   return `${DEFAULT_SHOP_BASE.replace(/\/$/, '')}/${slug}`;
@@ -17,9 +19,9 @@ function dnsInstructionsForDomain(customDomain, deployUrl) {
       {
         type: 'CNAME',
         name: customDomain.startsWith('www.') ? 'www' : '@',
-        value: 'jon-sport.web.app',
+        value: hostingDomain,
         note:
-          'Te DNS: shto CNAME drejt jon-sport.web.app (ose A/AAAA sipas Firebase Hosting). Pastaj shto domain-in te Firebase Console → Hosting.',
+          `Te DNS: shto CNAME drejt ${hostingDomain} (ose A/AAAA sipas Firebase Hosting). Pastaj shto domain-in te Firebase Console → Hosting.`,
       },
     ],
     deployUrl,

@@ -39,6 +39,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
   final _email = TextEditingController();
   final _password = TextEditingController();
+  bool _showPassword = false;
 
   @override
   void dispose() {
@@ -101,7 +102,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             AppTextField(
               label: l10n.authPasswordLabel,
               controller: _password,
-              obscureText: true,
+              obscureText: !_showPassword,
+              suffixIcon: IconButton(
+                tooltip: _showPassword
+                    ? l10n.authHidePassword
+                    : l10n.authShowPassword,
+                icon: Icon(
+                  _showPassword ? Icons.visibility_off : Icons.visibility,
+                ),
+                onPressed: () => setState(() => _showPassword = !_showPassword),
+              ),
               validator: (v) =>
                   v == null || v.length < 6 ? l10n.authPasswordMinLength : null,
             ),
