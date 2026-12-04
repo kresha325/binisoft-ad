@@ -36,7 +36,7 @@ fi
 FLUTTER_FIREBASE_ARGS=()
 PWA_STRATEGY=offline-first
 if [[ -n "${FIREBASE_WEB_CONFIG:-}" ]]; then
-  FIREBASE_WEB_CONFIG="$(realpath "$FIREBASE_WEB_CONFIG")"
+  FIREBASE_WEB_CONFIG="$(python3 -c 'from pathlib import Path; import sys; print(Path(sys.argv[1]).resolve())' "$FIREBASE_WEB_CONFIG")"
   CONFIG_VALUES="$(python3 - "$FIREBASE_WEB_CONFIG" <<'CONFIG'
 import json
 import re
@@ -51,7 +51,10 @@ for key in ("projectId", "apiKey", "appId", "messagingSenderId", "authDomain", "
     print(value)
 CONFIG
 )"
-  mapfile -t FIREBASE_VALUES <<< "$CONFIG_VALUES"
+  FIREBASE_VALUES=()
+  while IFS= read -r value; do
+    FIREBASE_VALUES+=("$value")
+  done <<< "$CONFIG_VALUES"
   export VITE_FIREBASE_PROJECT_ID="${FIREBASE_VALUES[0]}"
   export VITE_FIREBASE_API_KEY="${FIREBASE_VALUES[1]}"
   export VITE_FIREBASE_APP_ID="${FIREBASE_VALUES[2]}"
@@ -83,7 +86,7 @@ flutter build web \
   --pwa-strategy="$PWA_STRATEGY" \
   --no-web-resources-cdn \
   --base-href "${ADMIN_HREF}" \
-  --output "$FLUTTER_OUT" "${FLUTTER_FIREBASE_ARGS[@]}"
+  --output "$FLUTTER_OUT" ${FLUTTER_FIREBASE_ARGS[@]+"${FLUTTER_FIREBASE_ARGS[@]}"}
 dart run tool/patch_web_bootstrap.dart "$FLUTTER_OUT/flutter_bootstrap.js"
 # Optional sharp favicon when tool exists
 if [[ -f "$ROOT/tool/generate_app_icon_square.dart" ]]; then
