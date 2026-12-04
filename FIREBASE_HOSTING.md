@@ -8,8 +8,8 @@ API requests to Cloud Functions and handles direct links to individual shops.
 
 Create a Firebase project and activate the Blaze plan for Cloud Functions and
 Storage. Enable email/password sign-in, create the default Firestore database
-and provision the default Storage bucket. Register a Web app and save its public
-Firebase SDK configuration as JSON in `env/firebase-web.json`. Add the target
+and provision the default Storage bucket. For the `binisoft-ad` project, the registered Web app configuration is
+checked in at `env/binisoft-ad.web.json`. Add the target
 Hosting domain to Firebase Authentication's authorized domains if it is missing.
 
 ## Build and deploy
@@ -20,8 +20,8 @@ beside this repository or set `MARKETPLACE_DIR` to its checkout.
 
 ```bash
 firebase login
-PROJECT_ID="$(python3 -c 'import json; print(json.load(open("env/firebase-web.json"))["projectId"])')"
-FIREBASE_WEB_CONFIG=env/firebase-web.json ./tool/assemble_unified_hosting.sh
+PROJECT_ID="$(python3 -c 'import json; print(json.load(open("env/binisoft-ad.web.json"))["projectId"])')"
+FIREBASE_WEB_CONFIG=env/binisoft-ad.web.json ./tool/assemble_unified_hosting.sh
 firebase deploy --project "$PROJECT_ID" --config firebase.unified.json
 ```
 
