@@ -2,7 +2,7 @@
   "name": "business-dashboard-functions",
   "description": "Cloud Functions for Binisoft Admin (image upload without Storage CORS)",
   "engines": {
-    "node": "20"
+    "node": "22"
   },
   "main": "index.js",
   "scripts": {
